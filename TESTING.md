@@ -22,3 +22,5 @@ Dans un autre terminal, lancer `npm run e2e` puis `node tests/push.js`. Les scri
 ## Laboratoire
 
 Lancer npm run lab dans un environnement local dédié. Ne jamais partager le lien à fragment secret. Créer douze robots, forcer une situation, avancer de quelques minutes, changer de siège et ouvrir le jeu dans un autre onglet. Recharger cet onglet après un changement de siège car les cookies sont communs. Le panneau affiche la projection du siège, l’état de l’affaire et l’historique. Répondre remplit les choix encore ouverts. Pour choisir une branche précise, jouer depuis le siège avant les robots. Cocher Robots puis avancer de 360 minutes pour examiner la Gazette et clôturer pour consulter les casiers. Les robots prennent le premier choix disponible. Leur comportement ne prédit pas celui des invités.
+
+Le test solo parcourt les 16 affaires à dix reprises, vérifie le rôle de traître, les réponses fictives, la reprise et la clôture. L'ensemble compte désormais 23 tests Node.

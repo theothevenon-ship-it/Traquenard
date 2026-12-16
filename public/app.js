@@ -1,3 +1,12 @@
+let demo
+const practice=new URLSearchParams(location.search).has("solo")
+function simulate(op,args) {
+ const result=demo.dispatch(op,args)
+ try{sessionStorage.traqDemo=demo.save()}catch{}
+ if(op==="read")queueMicrotask(()=>{if(demo)apply(demo.dispatch("state"))})
+ else apply(result)
+ return result
+}
 const lastRead = {};
 const $ = (q) => document.querySelector(q),
   root = $("#root");
@@ -78,6 +87,7 @@ function toast(s) {
 }
 const get = (path) => fetch("/" + path).then((r) => r.json());
 async function api(op, args = {}) {
+  if(demo)return simulate(op,args);
   let r = await fetch("/api", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -88,6 +98,11 @@ async function api(op, args = {}) {
   return data;
 }
 async function connect() {
+ if(practice){
+ const {rehearsal}=await import("/solo.js")
+ try{demo=rehearsal(JSON.parse(sessionStorage.traqDemo||"null"))}catch{demo=rehearsal()}
+ simulate("state");route();return
+ }
   let data = await get("state");
   if (
     data &&
@@ -151,7 +166,7 @@ function landing() {
       cover +
       '<div class="actions">' +
       btn("join", "Rejoindre une partie", "red") +
-      btn("create", "Créer une partie", "yellow") +
+      btn("create", "Créer une partie", "yellow") + btn("solo","Tester en solo","bare try") +
       "</div><small>3 À 12 JOUEURS &nbsp; ✦ &nbsp; CHACUN SON TÉLÉPHONE</small></section>"
     );
   return (
@@ -190,7 +205,14 @@ function landing() {
     "</button></form>"
   );
 }
+function soloTools(){
+return '<div class="strip training"><span>Solo · 11 invités fictifs</span>'+btn("leave","Quitter","bare")+'</div>'
+}
+function picker(){
+return '<label class="picker">Essayer une autre affaire<select id="choose"><option value="">Choisir parmi 16 jeux…</option>'+state.kinds.map(([key,title])=>'<option value="'+key+'">'+esc(title)+'</option>').join("")+'</select></label>'
+}
 function controls() {
+if(demo)return '<h1>Répétition</h1><p>Tu joues avec onze invités fictifs. Ils votent et répondent automatiquement. Pour les missions physiques, imagine le résultat et déclare-le.</p>'+picker()+(state.phase==="live"?btn("end","Voir le bilan final","yellow"):"")+btn("restart","Recommencer","line")+btn("leave","Retour au jeu","bare")
   let s = state;
   return (
     '<section class="box"><h2>Le standard</h2>' +
@@ -291,6 +313,10 @@ function play() {
     );
   if (s.phase === "pause")
     return "<h1>Entracte.</h1><p>Les délais sont suspendus.</p>";
+  if(demo&&!m){
+   let article=s.paper[0]
+   return '<article class="box"><small>DERNIÈRE ÉDITION</small><h2>'+esc(article?.title||"Affaire classée")+'</h2><p>'+esc(article?.text||"Rideau.")+'</p>'+btn("next","Affaire suivante","red")+'</article>'+picker()+btn("end","Voir le bilan final","line")
+  }
   if (!m)
     return (
       '<section class="idle">' +
@@ -453,7 +479,7 @@ function record() {
           "<p>" + time(l.at) + " • " + esc(l.title) + " — " + l.result + "</p>",
       )
       .join("") +
-    (s.phase === "end" ? btn("again", "Nouvelle partie") : "")
+    (s.phase === "end" ? btn("again", demo?"Rejouer en solo":"Nouvelle partie") : "")
   );
 }
 async function save() {
@@ -531,9 +557,10 @@ function render() {
   let html =
     "<header>" +
     logo +
-    btn("settings", settings ? "Fermer" : "Réglages", "bare") +
-    "</header>" +
+    btn("settings", settings ? "Fermer" : demo?"Mode solo":"Réglages", "bare") +
+    "</header>" + (demo?soloTools():"") +
     (settings ? controls() : sections[tab][1]()) +
+    (demo&&!settings&&tab==="play"&&s.task?btn("advance","Avancer d’une minute","line")+btn("next","Affaire suivante","yellow")+picker():"") +
     "<nav>" +
     Object.entries(sections)
       .map(([k, [label, _, d]]) =>
@@ -578,6 +605,7 @@ function render() {
 function clock() {
   let el = $("#clock");
   if (!el) return;
+  if(demo){el.textContent=Math.ceil((state.task.end-state.now)/60000)+" min simulées";return}
   let sec = Math.max(
     0,
     Math.ceil((state.task.end - Date.now() - delta) / 1000),
@@ -622,12 +650,19 @@ async function alerts() {
   await api("subscribe", { sub });
   toast("Abonnement enregistré. Vérifie la réception du test.");
 }
+root.onchange=e=>{if(demo&&e.target.id==="choose"&&e.target.value){settings=false;location.hash="play";simulate("next",{kind:e.target.value});scrollTo(0,0)}}
 root.onclick = async (e) => {
   let b = e.target.closest("[data-do]");
   if (!b) return;
   let [op, arg] = b.dataset.do.split("/"),
     s = state;
   try {
+    if(op==="solo"){location.assign("/?solo=1");return}
+    if(demo&&["leave","again","restart"].includes(op)){
+     try{sessionStorage.removeItem("traqDemo")}catch{}
+     location.replace(op==="leave"?"/":"/?solo=1");return
+    }
+    if(demo&&["next","advance"].includes(op)){simulate(op);scrollTo(0,0);return}
     if (["join", "create", "home"].includes(op)) {
       mode = op === "home" ? "" : op;
       render();
@@ -707,6 +742,7 @@ root.onclick = async (e) => {
   }
 };
 function answer(value) {
+  if(demo)scrollTo(0,0);
   return api("answer", {
     event: state.task.id,
     version: state.task.version,

@@ -1,4 +1,7 @@
-import { randomBytes } from "node:crypto";
+function randomBytes(n){
+const bytes=crypto.getRandomValues(new Uint8Array(n))
+return {toString:()=>Array.from(bytes,v=>v.toString(16).padStart(2,"0")).join(""),readUInt32LE:()=>new DataView(bytes.buffer).getUint32(0,true)}
+}
 export function check(ok, msg = "Action indisponible") {
   if (!ok) throw new Error(msg);
 }

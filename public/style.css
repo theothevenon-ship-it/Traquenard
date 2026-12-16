@@ -446,3 +446,8 @@ ol {
 .crowd {
   gap: 3px;
 }
+.actions .try{display:block;width:100%;font:700 20px Barlow,sans-serif;text-transform:none;padding:9px}
+.training{border-top:none;letter-spacing:.04em}
+.training .bare{color:var(--red)}
+.picker{padding:10px 0}
+.training+article.mission{margin-top:16px}

@@ -29,3 +29,7 @@ Sur iPhone, installer d’abord depuis Safari puis rejoindre depuis l’icône a
 ## Dossier de la rédaction
 
 [Règles](GAME_DESIGN.md) · [Moteur](SCENARIO_ENGINE.md) · [Architecture](ARCHITECTURE.md) · [Notifications](NOTIFICATIONS.md) · [Recette](TESTING.md) · [Illustrations](ART_DIRECTION.md) · [Écriture et sources](CONTENT_GUIDELINES.md) · [Limites et suite](ROADMAP.md) · [Journal](CHANGELOG.md)
+
+## Répétition solo
+
+[Tester en solo](https://traquenard.theothevenon.chatgpt.site/?solo=1) ou choisir « Tester en solo » à l’accueil. Les onze convives fictifs répondent automatiquement. Les répliques des DM sont prédéfinies. Le temps avance manuellement ou lors d’une réponse. Utiliser « Avancer d’une minute » deux fois pour le Contre-ordre. Le sélecteur permet de changer de mécanique. La simulation utilise le moteur dans le navigateur, reste dans la session de l’onglet et ne touche à aucun salon multijoueur.

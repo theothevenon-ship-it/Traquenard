@@ -217,6 +217,7 @@ function action(r, p, x) {
 const staticFiles = {
   "/": "index.html",
   "/app.js": "app.js",
+  ...Object.fromEntries(["solo","engine","content","room"].map(name=>["/"+name+".js","../"+name+".js"])),
   "/style.css": "style.css",
   "/sw.js": "sw.js",
   "/manifest.webmanifest": "manifest.webmanifest",
