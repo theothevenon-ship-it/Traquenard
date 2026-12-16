@@ -1,0 +1,7 @@
+node_modules/
+.codex/
+data/
+.env*
+*.sqlite*
+*.log
+generated_images/
