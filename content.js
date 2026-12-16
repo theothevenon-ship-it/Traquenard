@@ -1,4 +1,4 @@
-export const jobs=`Fais dire « saucisson » sans parler de viande.
+export const jobs = `Fais dire « saucisson » sans parler de viande.
 Obtiens un compliment sur un objet parfaitement banal.
 Fais raconter à quelqu’un son pire trajet en train.
 Fais fredonner un générique sans le chanter toi-même.
@@ -27,10 +27,26 @@ Fais dire « excellente question » à un convive.
 Fais inventer une devise au canapé.
 Fais comparer deux biscuits comme de grands crus.
 Fais raconter un rêve de métier d’enfance.
-Obtiens un toast solennel à la santé des absents.`.split('\n')
-export const words=['saucisson','chaussette','cornichon','moustache','tracteur','pamplemousse','bigoudi','tabouret']
-export const polls=['Qui vendrait ses amis pour un kebab ?','Qui ferait le pire espion ?','Qui devrait présider le syndicat des tire-au-flanc ?','Qui te semble suspect depuis le fromage ?','Qui négocierait le prix d’un cadeau ?','Qui pourrait vendre une échelle à un ascenseur ?']
-export const tails=`Le parquet grince.
+Obtiens un toast solennel à la santé des absents.`.split("\n");
+export const words = [
+  "saucisson",
+  "chaussette",
+  "cornichon",
+  "moustache",
+  "tracteur",
+  "pamplemousse",
+  "bigoudi",
+  "tabouret",
+];
+export const polls = [
+  "Qui vendrait ses amis pour un kebab ?",
+  "Qui ferait le pire espion ?",
+  "Qui devrait présider le syndicat des tire-au-flanc ?",
+  "Qui te semble suspect depuis le fromage ?",
+  "Qui négocierait le prix d’un cadeau ?",
+  "Qui pourrait vendre une échelle à un ascenseur ?",
+];
+export const tails = `Le parquet grince.
 Le bon sens a quitté la table.
 Aucun meuble ne souhaite témoigner.
 La préfecture recommande le calme.
@@ -79,11 +95,36 @@ La maison offre le démenti.
 Un ange passe et ressort aussitôt.
 Le comité de soutien tient dans un dé à coudre.
 La vérité sortira du lave-vaisselle.
-Les faits sont têtus. Les convives aussi.`.split('\n')
-const planets='Mercure Vénus Terre Mars Jupiter Saturne Uranus Neptune'.split(' ')
-const nasa='https://science.nasa.gov/'
-export const quiz=[
-...planets.map((a,i)=>['Quelle planète occupe la place n° '+(i+1)+' en partant du Soleil ?',a,nasa+'solar-system/planets/']),
-...[2440,6052,6371,3390,69911,58232,25362,24622].map((a,i)=>['Rayon moyen en km, au plus près • '+planets[i],a,nasa+'resource/solar-system-sizes/']),
-...'H He Li Be B C N O F Ne Na Mg Al Si P S Cl'.split(' ').map((s,i)=>['Quel numéro atomique porte le symbole '+s+' ?',i+1,'https://pubchem.ncbi.nlm.nih.gov/ptable/atomic-weight/']),
-...'Uruguay Italie Italie Uruguay RFA Brésil Brésil Angleterre Brésil RFA Argentine Italie Argentine RFA Brésil France Brésil Italie Espagne Allemagne France Argentine'.split(' ').map((a,i)=>['Qui a remporté le Mondial masculin de foot en '+(1930+i*4+(i>=3?8:0))+' ?',a,'https://www.rsssf.org/tablesw/worldcup.html'])]
+Les faits sont têtus. Les convives aussi.`.split("\n");
+const planets = "Mercure Vénus Terre Mars Jupiter Saturne Uranus Neptune".split(
+  " ",
+);
+const nasa = "https://science.nasa.gov/";
+export const quiz = [
+  ...planets.map((a, i) => [
+    "Quelle planète occupe la place n° " + (i + 1) + " en partant du Soleil ?",
+    a,
+    nasa + "solar-system/planets/",
+  ]),
+  ...[2440, 6052, 6371, 3390, 69911, 58232, 25362, 24622].map((a, i) => [
+    "Rayon moyen en km, au plus près • " + planets[i],
+    a,
+    nasa + "resource/solar-system-sizes/",
+  ]),
+  ..."H He Li Be B C N O F Ne Na Mg Al Si P S Cl"
+    .split(" ")
+    .map((s, i) => [
+      "Quel numéro atomique porte le symbole " + s + " ?",
+      i + 1,
+      "https://pubchem.ncbi.nlm.nih.gov/ptable/atomic-weight/",
+    ]),
+  ..."Uruguay Italie Italie Uruguay RFA Brésil Brésil Angleterre Brésil RFA Argentine Italie Argentine RFA Brésil France Brésil Italie Espagne Allemagne France Argentine"
+    .split(" ")
+    .map((a, i) => [
+      "Qui a remporté le Mondial masculin de foot en " +
+        (1930 + i * 4 + (i >= 3 ? 8 : 0)) +
+        " ?",
+      a,
+      "https://www.rsssf.org/tablesw/worldcup.html",
+    ]),
+];
