@@ -128,3 +128,32 @@ export const quiz = [
       "https://www.rsssf.org/tablesw/worldcup.html",
     ]),
 ];
+const oscars = "https://www.oscars.org/oscars/ceremonies/1998";
+for (const [prize, film] of [
+  ["la meilleure chanson originale (My Heart Will Go On)", "Titanic"],
+  ["le meilleur maquillage", "Men in Black"],
+  ["le meilleur scénario adapté", "L.A. Confidential"],
+  ["le meilleur scénario original", "Good Will Hunting"],
+  ["la meilleure musique de comédie ou comédie musicale", "The Full Monty"],
+])
+  quiz.push(["Oscars 1998 • quel film remporte " + prize + " ?", film, oscars]);
+export const ranks = [
+  [
+    "Les cinq plus grandes planètes par rayon, de la plus grande à la plus petite.",
+    ["Jupiter", "Saturne", "Uranus", "Neptune", "Terre"],
+    planets,
+    nasa + "resource/solar-system-sizes/",
+  ],
+  [
+    "Les cinq planètes les plus proches du Soleil, dans l’ordre.",
+    planets.slice(0, 5),
+    planets,
+    nasa + "solar-system/planets/",
+  ],
+  [
+    "Les cinq plus petits numéros atomiques, dans l’ordre.",
+    ["H", "He", "Li", "Be", "B"],
+    ["H", "O", "N", "He", "Li", "Be", "B", "C"],
+    "https://pubchem.ncbi.nlm.nih.gov/ptable/atomic-weight/",
+  ],
+];

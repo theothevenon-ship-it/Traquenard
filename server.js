@@ -9,6 +9,11 @@ const dir = process.env.DATA || "data",
   port = Number(process.env.PORT || 3000),
   prod = process.env.NODE_ENV === "production";
 const lab = !prod && process.env.LAB === "1" ? id() : null;
+if (
+  prod &&
+  (!/^https:\/\/[^/]+$/.test(process.env.ORIGIN || "") || !process.env.CONTACT)
+)
+  throw Error("ORIGIN HTTPS sans barre finale et CONTACT requis");
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const db = new DatabaseSync(dir + "/tables.sqlite");
 db.exec(
@@ -44,6 +49,8 @@ function persist(r) {
   save.run(r.code, JSON.stringify(r));
 }
 function commit(r) {
+  const sent = r.sent || 0;
+  r.sent = r.seq;
   persist(r);
   for (let p of r.players) {
     let data;
@@ -53,7 +60,7 @@ function commit(r) {
     }
     for (let n of p.notes) {
       if (
-        n.n <= (r.sent || 0) ||
+        n.n <= sent ||
         !n.push ||
         n.read ||
         !p.sub ||
@@ -90,8 +97,6 @@ function commit(r) {
         });
     }
   }
-  r.sent = r.seq;
-  persist(r);
 }
 function auth(req) {
   let token = req.headers.cookie?.match(
@@ -99,7 +104,7 @@ function auth(req) {
   )?.[1];
   for (let r of rooms.values()) {
     let p = r.players.find((p) => p.token === token);
-    if (p) return [r, p];
+    if (p && (!r.lab || lab)) return [r, p];
   }
   return [];
 }
@@ -117,15 +122,28 @@ function action(r, p, x) {
     op = x.op;
   if (tick(r, t)) commit(r);
   if (op === "answer") act(r, p, x, t);
-  else if (op === "chat") mail(r, p, x.to, x.text, x.nonce, t);
+  else if (op === "chat")
+    mail(r, p, x.to, x.text, x.nonce, Date.now() + (r.offset || 0));
   else if (op === "read") {
-    for (let n of p.notes) if (n.n <= x.n && n.link === x.link) n.read = true;
+    for (let n of p.notes)
+      if (
+        n.n <= x.n &&
+        (n.link === x.link ||
+          (["paper", "play"].includes(x.link) &&
+            n.link.startsWith(x.link + "/")))
+      )
+        n.read = true;
   } else if (["away", "silent"].includes(op)) p[op] = !!x.value;
   else if (["blocked", "muted"].includes(op)) {
     check(Number.isInteger(x.to) && r.players[x.to] && x.to !== p.id);
     p[op] = p[op].filter((i) => i !== x.to);
     if (x.value) p[op].push(x.to);
   } else if (op === "subscribe") {
+    check(
+      Date.now() - (p.lastSubscribe || 0) > 10000,
+      "Attends dix secondes avant un autre essai.",
+    );
+    p.lastSubscribe = Date.now();
     let s = x.sub,
       u = new URL(s.endpoint);
     check(
@@ -145,6 +163,12 @@ function action(r, p, x) {
       keys: { auth: s.keys.auth, p256dh: s.keys.p256dh },
     };
     push.generateRequestDetails(sub, "essai");
+    for (let other of rooms.values())
+      for (let seat of other.players)
+        if (seat !== p && seat.sub?.endpoint === sub.endpoint) {
+          delete seat.sub;
+          persist(other);
+        }
     p.sub = sub;
     note(r, p, "Le standard fonctionne.", "play", t + 60000);
   } else {
@@ -162,7 +186,16 @@ function action(r, p, x) {
       r.phase = "pause";
     } else if (op === "resume") {
       check(r.phase === "pause");
-      r.offset = t - Date.now();
+      const delay = Date.now() + (r.offset || 0) - t;
+      r.next += delay;
+      if (r.event) {
+        r.event.begin += delay;
+        r.event.end += delay;
+        for (let role of Object.values(r.event.roles))
+          if (!role.sent) role.at += delay;
+      }
+      for (let player of r.players)
+        for (let n of player.notes) if (n.until > t) n.until += delay;
       delete r.paused;
       r.phase = "live";
       for (let q of r.players)
@@ -255,7 +288,12 @@ function bots(r) {
         {
           event: e.id,
           version: m.at,
-          value: m.options === "number" ? 42 : m.options[0],
+          value:
+            e.k === "top"
+              ? m.options.slice(0, 5)
+              : m.options === "number"
+                ? 42
+                : m.options[0],
         },
         clock(r),
       );
@@ -363,7 +401,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 setInterval(() => {
-  for (let r of rooms.values()) if (tick(r, clock(r))) commit(r);
+  for (let r of rooms.values())
+    if ((!r.lab || lab) && tick(r, clock(r))) commit(r);
 }, 1000);
 setInterval(() => {
   for (let set of streams.values()) for (let s of set) s.write(": ping\n\n");

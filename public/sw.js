@@ -1,7 +1,11 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+const seen = new Set();
 self.addEventListener("push", (e) => {
   let { body, tag, link } = e.data.json();
+  if (seen.has(tag)) return;
+  seen.add(tag);
+  if (seen.size > 100) seen.delete(seen.values().next().value);
   e.waitUntil(
     self.registration.showNotification("TRAQUENARD", {
       body,

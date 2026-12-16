@@ -1,5 +1,5 @@
 import { check, note } from "./room.js";
-import { jobs, polls, words, quiz, tails } from "./content.js";
+import { jobs, polls, words, quiz, tails, ranks } from "./content.js";
 const minute = 60000;
 // title, family, participant count (0 = whole table), weight
 export const catalog = {
@@ -7,6 +7,7 @@ export const catalog = {
   bluff: ["Le Mythomane", "Bluff", 1, 9],
   pair: ["Le Complot", "Alliance", 2, 11],
   duel: ["À vue de nez", "Duel", 2, 8],
+  top: ["Top 5", "Classement", 2, 3],
   guess: ["Le Puits de science", "Culture", 2, 6],
   word: ["Le Mot maudit", "Enquête", 3, 5],
   rat: ["Le Faux Frère", "Trahison", 3, 4],
@@ -70,7 +71,10 @@ export function start(r, t, forced) {
     pool.sort((x, y) => x.count - y.count || past(x).length - past(y).length);
   if (k === "pair") {
     let ex = pool.find((p) =>
-      past(p).some((h) => h.betrayed === a.id || h.betrayed === p.id),
+      past(p).some(
+        (h) =>
+          [a.id, p.id].includes(h.betrayed) && [a.id, p.id].includes(h.traitor),
+      ),
     );
     if (ex && rand(r) < 0.65) pool.unshift(...pool.splice(pool.indexOf(ex), 1));
   }
@@ -121,10 +125,21 @@ export function start(r, t, forced) {
       break;
     case "pair":
     case "rat": {
-      let old = past(group[1]).some((h) => h.betrayed !== undefined);
+      let old = past(group[1]).some(
+        (h) =>
+          [a.id, group[1].id].includes(h.betrayed) &&
+          [a.id, group[1].id].includes(h.traitor),
+      );
       let task =
         k === "pair"
-          ? "Faites applaudir un objet à trois personnes."
+          ? draw(r, "pairs", [
+              "Faites applaudir un objet à trois personnes.",
+              "Faites croire que vous avez le même parrain.",
+              "Lancez une ola à table sans dire « ola ».",
+              "Faites attribuer un nom de rue au couloir.",
+              "Convainquez deux amis de former une chorale.",
+              "Faites adopter un cri de ralliement au buffet.",
+            ])
           : "Faites croire que " + C + " peut annuler les votes.";
       for (let i of [0, 1]) {
         stat(group[i], "Alliances");
@@ -223,6 +238,22 @@ export function start(r, t, forced) {
         0.25,
       );
       break;
+    case "top": {
+      let [q, key, list, source] = draw(r, "ranks", ranks);
+      e.question = q;
+      e.key = key;
+      e.source = source;
+      let opts = shuffle(r, list);
+      for (let i of [0, 1])
+        give(
+          i,
+          "Contre " + [B, A][i] + " • Touche dans l’ordre. " + q,
+          opts,
+          0,
+          1 - i,
+        );
+      break;
+    }
     case "duel":
     case "guess":
     case "team": {
@@ -232,6 +263,7 @@ export function start(r, t, forced) {
         numeric ? "numbers" : "questions",
         quiz.filter((x) => (typeof x[1] === "number") === numeric),
       );
+      e.question = q;
       e.answer = answer;
       e.source = source;
       let opts = numeric
@@ -287,7 +319,7 @@ export function start(r, t, forced) {
         .slice(1)
         .forEach((p, i) =>
           give(
-            i,
+            i + 1,
             A +
               " comparaît pour trafic de cacahuètes. Écoutez sa défense puis jugez.",
             ["Coupable", "Acquitté"],
@@ -309,12 +341,16 @@ export function start(r, t, forced) {
 }
 function article(r, t, level, title, text, source, push = true) {
   let e = r.event;
+  push = push && t >= (r.nextHeadline || 0);
+  if (push) r.nextHeadline = t + 22 * minute;
   r.paper.unshift({ at: t, level, title, text, source, id: e.id });
   for (let p of r.players)
     note(
       r,
       p,
-      "Une nouvelle affaire fait la une.",
+      level === "Le corbeau"
+        ? "Une ordure vient de réussir son coup."
+        : title + " • Édition spéciale",
       "paper/" + e.id,
       t + 600000,
       push,
@@ -340,6 +376,7 @@ function deliver(r, t) {
 function replace(r, i, t, text, options, peer) {
   let e = r.event,
     id = e.ids[i];
+  if (e.answers[id] === null) return;
   e.roles[id] = { at: t, text, options, peer: e.ids[peer] };
   delete e.answers[id];
   deliver(r, t);
@@ -363,7 +400,9 @@ export function tick(r, t) {
     e.stage = 1;
     changed = true;
     if (e.k === "swap") {
-      e.real = draw(r, "words", words);
+      do {
+        e.real = draw(r, "words", words);
+      } while (e.real === e.secret);
       replace(
         r,
         0,
@@ -381,18 +420,17 @@ export function tick(r, t) {
         1,
       );
     }
-    if (e.k === "word")
-      replace(
-        r,
-        1,
-        t,
-        "As-tu dit « " +
-          e.secret +
-          " » devant " +
-          A +
-          " ? La chasse est close.",
-        ok,
-      );
+  }
+  if (e.k === "word" && t - e.begin >= 4 * minute && e.stage === 1) {
+    e.stage = 2;
+    changed = true;
+    replace(
+      r,
+      1,
+      t,
+      "As-tu dit « " + e.secret + " » devant " + A + " ? La chasse est close.",
+      ok,
+    );
   }
   if (
     e.k === "spy" &&
@@ -428,12 +466,17 @@ export function act(r, p, x, t) {
   let v = x.value;
   check(
     v === null ||
-      (m.options === "number"
-        ? Number.isInteger(v) && v >= 0 && v <= 1e7
-        : m.options.includes(v)),
+      (e.k === "top"
+        ? Array.isArray(v) &&
+          v.length === 5 &&
+          new Set(v).size === 5 &&
+          v.every((item) => m.options.includes(item))
+        : m.options === "number"
+          ? Number.isInteger(v) && v >= 0 && v <= 1e7
+          : m.options.includes(v)),
   );
   e.answers[p.id] = v;
-  if (e.k === "leak" && v === "Faire fuiter")
+  if (e.k === "leak" && p.id === e.ids[1] && v === "Faire fuiter")
     article(
       r,
       t,
@@ -447,7 +490,8 @@ export function act(r, p, x, t) {
     );
   if (
     e.ids.every((i) => i in e.answers || !e.roles[i].options.length) &&
-    (!["word", "swap"].includes(e.k) || e.stage)
+    (e.k !== "word" || e.stage === 2) &&
+    (e.k !== "swap" || e.stage)
   )
     resolve(r, t);
 }
@@ -485,7 +529,7 @@ export function resolve(r, t, expired = false, skip = false) {
         break;
       case "pair":
         if (won && y === yes[0]) winners = [a, b];
-        detail = A + " et " + B + " • le complot des applaudissements.";
+        detail = A + " et " + B + " • une entente plus ou moins cordiale.";
         break;
       case "rat":
         if (y === "Trahir en dévoilant le plan" && z === "Oui") {
@@ -587,6 +631,22 @@ export function resolve(r, t, expired = false, skip = false) {
           (vote || "résultat contesté") +
           ".";
         break;
+      case "top": {
+        let scores = values.map(
+          (v) => v?.filter((item, i) => e.key[i] === item).length || 0,
+        );
+        let best = Math.max(...scores);
+        if (best) winners = group.filter((_, i) => scores[i] === best);
+        detail =
+          e.question +
+          " " +
+          e.key.join(" › ") +
+          ". Meilleur score • " +
+          best +
+          "/5.";
+        for (let p of winners) stat(p, "Lumières");
+        break;
+      }
       case "duel":
       case "guess":
       case "team": {
@@ -609,11 +669,7 @@ export function resolve(r, t, expired = false, skip = false) {
           let delta = values.map((v) => Math.abs(v - e.answer));
           winners = group.filter((_, i) => delta[i] === Math.min(...delta));
         }
-        detail +=
-          e.roles[a.id].text.split(" • ").slice(1).join(" • ") +
-          " → " +
-          e.answer +
-          ".";
+        detail += e.question + " → " + e.answer + ".";
         for (let p of winners) stat(p, "Lumières");
         break;
       }
@@ -675,6 +731,7 @@ export function resolve(r, t, expired = false, skip = false) {
     k,
     ids,
     betrayed,
+    traitor: betrayed != null ? b.id : undefined,
     winners: winners.map((p) => p.id),
     at: t,
   });
@@ -737,12 +794,23 @@ export function view(r, p, t) {
     task: m?.sent
       ? {
           id: e.id,
-          title: e.title,
-          family: e.family,
+          title:
+            e.k === "rat" && p.id !== e.ids[1]
+              ? "Le Complot"
+              : e.k === "leak" && p.id === e.ids[0]
+                ? "Service discret"
+                : e.title,
+          family:
+            e.k === "rat" && p.id !== e.ids[1]
+              ? "Alliance"
+              : e.k === "leak" && p.id === e.ids[0]
+                ? "Mission"
+                : e.family,
           end: e.end,
           text: m.text,
           version: m.at,
           peer: m.peer,
+          rank: e.k === "top",
           options: m.options,
           done: p.id in e.answers,
         }

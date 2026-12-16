@@ -428,3 +428,21 @@ ol {
     animation: none !important;
   }
 }
+.ios {
+  background: var(--yellow);
+  padding: 10px;
+  font-size: 17px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.crowd .face {
+  width: 37px;
+}
+.crowd {
+  gap: 3px;
+}

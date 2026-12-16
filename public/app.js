@@ -1,3 +1,4 @@
+const lastRead = {};
 const $ = (q) => document.querySelector(q),
   root = $("#root");
 const esc = (v) =>
@@ -6,7 +7,7 @@ const esc = (v) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const joinCode = new URLSearchParams(location.search).get("join");
+let joinCode = new URLSearchParams(location.search).get("join");
 let state,
   feed,
   mode = joinCode ? "join" : "",
@@ -98,18 +99,22 @@ async function connect() {
     location.replace("/");
     return;
   }
-  if (joinCode && data?.code !== joinCode) {
+  if (joinCode && data?.code !== joinCode && !state) {
     render();
     return;
   }
   if (joinCode) history.replaceState(null, "", "/" + location.hash);
   apply(data);
   if (!data) return;
+  route();
   feed?.close();
   feed = new EventSource("/events");
   feed.onerror = () =>
     ($("#network").textContent = "Ligne coupée • reconnexion…");
-  feed.onopen = () => ($("#network").textContent = "");
+  feed.onopen = () => {
+    $("#network").textContent = "";
+    for (let k in lastRead) delete lastRead[k];
+  };
   feed.onmessage = (e) => {
     let v = JSON.parse(e.data);
     if (!v) {
@@ -153,7 +158,11 @@ function landing() {
     btn("home", "‹ Retour", "bare") +
     "<h1>" +
     (mode === "join" ? "Incruste-toi" : "Ouvre le bal") +
-    '</h1><form id="entry">' +
+    "</h1>" +
+    (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone
+      ? '<p class="ios">Pour recevoir les alertes, note le code si tu en as un. Dans Safari, touche Partager puis Sur l’écran d’accueil. Ouvre l’icône avant de prendre ta place.</p>'
+      : "") +
+    '<form id="entry">' +
     (mode === "join"
       ? '<label>Code du salon<input required maxlength="8" name="code" autocapitalize="characters" value="' +
         esc(joinCode || "") +
@@ -171,7 +180,7 @@ function landing() {
       .map((n, i) =>
         btn(
           "seat/" + i,
-          face(i) + "<span hidden>" + n + "</span>",
+          face(i) + '<span class="sr">' + n + "</span>",
           seat === i ? "picked" : "",
         ),
       )
@@ -249,6 +258,26 @@ function lobby() {
       : "<p>Le patron attend ses invités.</p>")
   );
 }
+let ranking = [],
+  rankId;
+function rank(m) {
+  if (rankId !== m.id) {
+    ranking = [];
+    rankId = m.id;
+  }
+  return (
+    m.options
+      .map((o, i) =>
+        btn(
+          "rank/" + i,
+          (ranking.includes(o) ? ranking.indexOf(o) + 1 + ". " : "") + esc(o),
+          ranking.includes(o) ? "yellow" : "line",
+        ),
+      )
+      .join("") +
+    (ranking.length === 5 ? btn("top", "Valider mon top 5", "red") : "")
+  );
+}
 function play() {
   let s = state,
     m = s.task;
@@ -282,17 +311,19 @@ function play() {
     "</p>" +
     (m.done
       ? "<h3>Déposition enregistrée.</h3>"
-      : (m.options === "number"
-          ? '<form id="number"><input required type="number" inputmode="numeric" min="0" max="10000000" name="value"><button>Déposer mon chiffre</button></form>'
-          : m.options
-              .map((o, i) =>
-                btn(
-                  "answer/" + i,
-                  esc(o),
-                  i === 0 && m.options.length === 2 ? "yellow" : "line",
-                ),
-              )
-              .join("")) + btn("pass", "Passer sans pénalité", "bare")) +
+      : (m.rank
+          ? rank(m)
+          : m.options === "number"
+            ? '<form id="number"><input required type="number" inputmode="numeric" min="0" max="10000000" name="value"><button>Déposer mon chiffre</button></form>'
+            : m.options
+                .map((o, i) =>
+                  btn(
+                    "answer/" + i,
+                    esc(o),
+                    i === 0 && m.options.length === 2 ? "yellow" : "line",
+                  ),
+                )
+                .join("")) + btn("pass", "Passer sans pénalité", "bare")) +
     (m.peer != null
       ? btn("dm/" + m.peer, "Écrire à " + esc(s.players[m.peer].name), "red")
       : "") +
@@ -524,7 +555,7 @@ function render() {
   if (root.dataset.last !== html) {
     root.dataset.last = html;
     root.innerHTML = html;
-    if (inp && $("form input")) {
+    if (inp && $("form input")?.name === inp.name) {
       let i = $("form input");
       i.value = value;
       i.focus({ preventScroll: true });
@@ -533,14 +564,16 @@ function render() {
     if ($(".chat")) $(".chat").scrollTop = 1e6;
   }
   clock();
-  if (!settings && !document.hidden)
-    for (let link of new Set(s.notes.map((n) => n.link))) {
-      if (
-        (link.split("/")[0] === tab && tab !== "dm") ||
-        (link === "dm/" + peer && tab === "dm")
-      )
-        api("read", { link, n: s.notes[0].n }).catch(() => {});
+  if (!settings && !document.hidden) {
+    const link = tab === "dm" ? "dm/" + peer : tab;
+    let n = s.notes.find(
+      (n) => n.link === link || (tab !== "dm" && n.link.startsWith(link + "/")),
+    );
+    if (n && n.n !== lastRead[link]) {
+      lastRead[link] = n.n;
+      api("read", { link, n: n.n }).catch(() => delete lastRead[link]);
     }
+  }
 }
 function clock() {
   let el = $("#clock");
@@ -608,8 +641,12 @@ root.onclick = async (e) => {
       return;
     }
     if (op === "again") {
-      feed.close(); mode="";location.hash=""; root.dataset.last="";
-      state = null; render();
+      feed.close();
+      mode = "";
+      location.hash = "";
+      root.dataset.last = "";
+      state = null;
+      render();
       return;
     }
     if (Object.hasOwn(sections, op)) {
@@ -623,6 +660,10 @@ root.onclick = async (e) => {
       return;
     }
     if (op === "copy") {
+      if (!navigator.clipboard) {
+        prompt("Lien à copier", location.origin + "/?join=" + s.code);
+        return;
+      }
       await navigator.clipboard.writeText(location.origin + "/?join=" + s.code);
       toast("Invitation copiée.");
       return;
@@ -640,6 +681,14 @@ root.onclick = async (e) => {
       )
     )
       return;
+    if (op === "rank") {
+      let v = s.task.options[+arg];
+      if (ranking.includes(v)) ranking = ranking.filter((x) => x !== v);
+      else if (ranking.length < 5) ranking.push(v);
+      render();
+      return;
+    }
+    if (op === "top") return await answer(ranking);
     if (op === "answer" || op === "pass")
       return await answer(op === "pass" ? null : s.task.options[+arg]);
     let result = await api(op, {
@@ -683,7 +732,13 @@ root.onsubmit = async (e) => {
         cap: +fields.cap,
         pace: +fields.pace,
       });
-      history.replaceState(null,"","/#play"); await connect();
+      joinCode = null;
+      qr = "";
+      latest = 0;
+      for (let k in lastRead) delete lastRead[k];
+      history.replaceState(null, "", "/#play");
+      await connect();
+      scrollTo(0, 0);
       return;
     }
     if (form.id === "chat") {
