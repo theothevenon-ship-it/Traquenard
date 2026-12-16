@@ -1,3 +1,7 @@
+# Site public
+
+Avis intégrés pendant la consultation seulement. Pas de Service Worker ni d’alerte sur écran verrouillé sur cette adresse. Les indications Web Push ci-dessous concernent le déploiement Node.
+
 # Le standard
 
 Un clic explicite demande la permission. Le navigateur enregistre public/sw.js, s’abonne avec la clé publique puis transmet l’abonnement au serveur. Les clés VAPID sont créées dans DATA au premier lancement. Conserver ce volume. La clé privée ne sort pas de la machine.

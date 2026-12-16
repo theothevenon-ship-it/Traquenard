@@ -1,3 +1,7 @@
+# Variante hébergée
+
+Après npm ci, exécuter `npm run worker -- /tmp/traquenard-worker.mjs` pour produire le module ESM avec les ressources publiques. Associer une base D1 nommée DB et la table décrite dans ARCHITECTURE.md. Ne jamais embarquer de données de salon. Le laboratoire reste sur Node.
+
 # Mettre la table en ligne
 
 Un petit serveur Linux existant ou loué avec disque persistant, Node 24 et Caddy suffit pour essayer une table. Prévoir un nom DNS, les ports publics 80 et 443 pour Caddy et les connexions HTTPS sortantes pour le push. Aucune API payante requise. Un hébergement statique ou une instance mise en veille interromprait les échéances.

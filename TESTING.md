@@ -1,3 +1,11 @@
+# Recette Alpha 2
+
+Après npm ci, exécuter npm test. Avec Chromium Playwright installé et npm start actif, enchaîner npm run e2e et npm run mobile.
+
+- 30 tests Node réussis. En six heures simulées à douze, 61 tirages dont 21 jeux, 12 culture, 10 créations, 12 missions et 6 combines. Sur 1 000 tirages à résolution immédiate, 588 ont mobilisé les douze sièges. Les deux mesures sont synthétiques.
+- Douze contextes Chromium indépendants, brouillon conservé pendant un DM, onze choix par auteur et résultats. En solo tactile 390 × 844, soumission, retour au Top 5, Réflexe et faux départ. Aucun iPhone physique testé.
+- Worker assemblé avec une base SQLite de test, douze inscriptions, douze contributions et votes, projection des DM et suppression. Le laboratoire permet de modifier les cinq poids et de consulter les tirages.
+
 # Recette de l’Alpha 1
 
 Avec Node 24, depuis une installation npm ci.
@@ -21,6 +29,6 @@ Dans un autre terminal, lancer `npm run e2e` puis `node tests/push.js`. Les scri
 
 ## Laboratoire
 
-Lancer npm run lab dans un environnement local dédié. Ne jamais partager le lien à fragment secret. Créer douze robots, forcer une situation, avancer de quelques minutes, changer de siège et ouvrir le jeu dans un autre onglet. Recharger cet onglet après un changement de siège car les cookies sont communs. Le panneau affiche la projection du siège, l’état de l’affaire et l’historique. Répondre remplit les choix encore ouverts. Pour choisir une branche précise, jouer depuis le siège avant les robots. Cocher Robots puis avancer de 360 minutes pour examiner la Gazette et clôturer pour consulter les casiers. Les robots prennent le premier choix disponible. Leur comportement ne prédit pas celui des invités.
+Lancer npm run lab dans un environnement local dédié. Ne jamais partager le lien à fragment secret. Créer douze robots, forcer une situation, avancer de quelques minutes, changer de siège et ouvrir le jeu dans un autre onglet. Recharger cet onglet après un changement de siège car les cookies sont communs. Le panneau affiche la projection du siège, l’état de l’affaire et l’historique. Répondre remplit les choix encore ouverts. Pour choisir une branche précise, jouer depuis le siège avant les robots. Cocher Robots puis avancer de 360 minutes pour examiner la Gazette et clôturer pour consulter les casiers. Les robots utilisent des réponses programmées. Leur comportement ne prédit pas celui des invités.
 
 Le test solo parcourt les 16 affaires à dix reprises, vérifie le rôle de traître, les réponses fictives, la reprise et la clôture. L'ensemble compte désormais 23 tests Node.

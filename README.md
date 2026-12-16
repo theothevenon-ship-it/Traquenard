@@ -1,7 +1,9 @@
 # TRAQUENARD
-**Une belle soirée entre ordures.** • Alpha 1 • 31 décembre 2026
+**Une belle soirée entre ordures.** • Alpha 2 • 31 décembre 2026
 
-Une PWA en français pour 3 à 12 adultes. Un convive crée la table, les autres entrent par code ou QR. Le téléphone distribue des consignes. Le reste se passe dans la pièce.
+[Tester seul](https://traquenard.theothevenon.chatgpt.site/?solo=1) avec onze robots ou [ouvrir une table](https://traquenard.theothevenon.chatgpt.site). Sur le site public, garder la page ouverte pour les avis. Les illustrations ci-dessous datent de la première version.
+
+Un jeu en français pour 3 à 12 adultes. Un convive crée la table, les autres entrent par code ou QR. Le téléphone distribue des consignes. Le reste se passe dans la pièce.
 
 <img src="docs/home.png" width="270" alt="Accueil sur Chromium mobile"> <img src="docs/setup.png" width="270" alt="Création et douze avatars">
 
@@ -14,17 +16,17 @@ npm ci
 npm start
 ```
 
-Ouvrir http://localhost:3000. Pour essayer seul, lancer à la place `npm run lab` sous Linux ou macOS et ouvrir le lien privé du terminal. Choisir **12 zigotos**, une mécanique, **Forcer**, puis ouvrir le siège. Le laboratoire doit rester local.
+Ouvrir http://localhost:3000. Pour essayer seul, ouvrir http://localhost:3000/?solo=1. Pour inspecter le moteur, lancer `npm run lab` sous Linux ou macOS et ouvrir le lien privé du terminal. Choisir **12 zigotos**, une mécanique, **Forcer**, puis ouvrir le siège. Le laboratoire doit rester local.
 
 Sur iPhone, installer d’abord depuis Safari puis rejoindre depuis l’icône avec le code. Pour des téléphones distants, lire [Déploiement](DEPLOYMENT.md). Aucun hébergement public n’est fourni par le dépôt. La réception des alertes sur écran verrouillé reste à valider.
 
 ## Ce qui tourne
 
-- 16 mécaniques dont cinq intrigues à plusieurs étapes, 30 missions, 60 questions et trois classements.
+- 36 entrées en répétition dont 23 modules Alpha 2, 30 missions, 60 questions et trois classements.
 - Choix privé, duo, jury, confirmation, estimation, trahison, rapprochement et sabotage éventuel.
 - Quatre rubriques, douze illustrations de profil, conversation individuelle, Gazette et carte PNG.
 - Sauvegarde SQLite et reconnexion automatique sur le même navigateur. Un appareil garde un siège actif. Ne pas effacer ses cookies.
-- Web Push VAPID, repli sur les avis dans l’application. La partie nécessite le réseau.
+- Sur Node uniquement, Web Push VAPID, repli sur les avis dans l’application. La partie nécessite le réseau.
 
 ## Dossier de la rédaction
 
