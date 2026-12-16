@@ -1,33 +1,33 @@
-export const jobs = `Fais dire « saucisson » sans parler de viande.
-Obtiens un compliment sur un objet parfaitement banal.
-Fais raconter à quelqu’un son pire trajet en train.
-Fais fredonner un générique sans le chanter toi-même.
-Glisse « sous réserve de validation » dans trois conversations.
-Fais baptiser une chaise par deux convives.
-Obtiens une imitation de GPS en panne.
-Fais débattre deux personnes du pluriel de « croque-monsieur ».
-Obtiens une poignée de main pour un accord imaginaire.
-Fais élire le plus beau verre de la pièce.
-Fais raconter un souvenir de cantine.
-Fais croire que le jeu récompense les rimes.
-Place « mon notaire est formel » sans faire rire.
-Obtiens une définition très sérieuse du mot « bidule ».
-Fais acclamer la personne qui a apporté le pain.
-Fais siffler les trois premières notes d’un hymne.
-Fais adopter un accent de commentateur sportif à un ami.
-Obtiens un slogan pour la nappe.
-Fais prononcer « ornithorynque » sans dire « canard ».
-Fais proposer un prénom à une plante imaginaire.
-Obtiens une recette qui ne comporte que deux ingrédients.
-Fais défendre le port des chaussons en soirée.
-Fais dessiner une moustache dans les airs à quelqu’un.
-Obtiens deux avis opposés sur les rideaux.
-Fais applaudir une entrée dans la pièce.
-Fais dire « excellente question » à un convive.
-Fais inventer une devise au canapé.
-Fais comparer deux biscuits comme de grands crus.
-Fais raconter un rêve de métier d’enfance.
-Obtiens un toast solennel à la santé des absents.`.split("\n");
+export const jobs = `Fais dire « j’ai un avocat » sans parler de justice.
+Obtiens un alibi pour hier soir sans dire pourquoi.
+Fais croire que le prochain perdant choisit la musique.
+Fais défendre le mariage pour les avantages fiscaux.
+Obtiens un « je peux tout expliquer ».
+Fais croire à un joueur que son pseudo lui donne deux voix.
+Fais vendre un objet du salon comme un produit de luxe.
+Fais dire « techniquement, c’est légal » à un pote.
+Fais chercher un traître qui n’existe pas.
+Fais inventer une excuse pour rater son propre mariage.
+Fais dire à un ami « je ne suis pas à vendre ». Essaie de négocier.
+Fais passer le mot « héritage » dans une déclaration d’amour.
+Fais croire qu’un complice va te contacter en secret.
+Obtiens un conseil de couple auprès de deux potes qui se contredisent.
+Fais proposer un slogan pour une marque de capotes.
+Demande à un joueur de te couvrir. Obtiens son accord avant de dire pourquoi.
+Fais défendre la sieste comme sport olympique.
+Fais croire qu’un autre joueur connaît déjà la prochaine question.
+Fais prononcer « conflit d’intérêts » en parlant du buffet.
+Fais raconter le mensonge le plus banal du monde.
+Fais promettre à un ami de te choisir pour son prochain duo.
+Fais donner un nom de yacht particulièrement prétentieux.
+Fais accuser le canapé d’avoir plombé la soirée.
+Obtiens une fausse déclaration de fidélité devant témoin.
+Fais chanter un refrain comme si c’était une oraison funèbre.
+Fais croire que la Gazette recrute un indic.
+Fais proposer une épreuve pour recruter un beau-père.
+Fais défendre le droit de mentir sur son CV.
+Fais répéter « tout ça restera entre nous » à deux joueurs.
+Obtiens un toast à la santé des mauvaises décisions.`.split("\n");
 export const words = [
   "saucisson",
   "chaussette",
@@ -49,21 +49,21 @@ export const polls = [
 export const tails = `Le parquet grince.
 Le bon sens a quitté la table.
 Aucun meuble ne souhaite témoigner.
-La préfecture recommande le calme.
+L’amitié vient de perdre sa caution.
 Le dossier sent la moutarde.
 Les experts demandent du pain.
 Un témoin se serait resservi du gratin.
 L’éthique a raté le dernier métro.
 On cherche encore le mobile sous la nappe.
-La direction plaide la digestion.
+La confiance est morte de causes très suspectes.
 La morale est au vestiaire.
-Un huissier aurait pouffé.
+Le respect a tenu trois minutes, pourboire compris.
 Le comptoir refuse de commenter.
 La science marque une pause.
 On attend la version du chien.
 La suite au prochain fromage.
 La défense réclame une serviette.
-Le ministre dément avoir ri.
+Le mensonge avait pourtant mis une belle chemise.
 Un précédent fâcheux pour la vaisselle.
 L’honneur est sauf, de justesse.
 Nos sources sont à table.
@@ -73,17 +73,17 @@ La rédaction a perdu ses notes.
 La République tiendra jusqu’au dessert.
 Le bon goût a fait ses valises.
 Personne n’a pensé à prévenir la mairie.
-Une cellule de crise cherche une chaise.
+On a retrouvé la dignité dans les objets perdus.
 La décence était en congé.
 Le doute profite au cuisinier.
 Les voisins feront appel.
 L’enquête piétine dans la semoule.
-Le comité des fêtes se désolidarise.
+L’amour est aveugle, les potes ont des captures d’écran.
 La diplomatie a taché la nappe.
 La dignité repart à pied.
 Une enveloppe aurait circulé sous le camembert.
 On a connu des dimanches plus propres.
-La commission se réunira devant l’évier.
+Le groupe WhatsApp va encore se scinder.
 Le mobilier reste partagé.
 La police des bonnes manières manque d’effectifs.
 Le chef de salle demande l’asile.

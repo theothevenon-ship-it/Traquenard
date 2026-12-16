@@ -446,8 +446,202 @@ ol {
 .crowd {
   gap: 3px;
 }
-.actions .try{display:block;width:100%;font:700 20px Barlow,sans-serif;text-transform:none;padding:9px}
-.training{border-top:none;letter-spacing:.04em}
-.training .bare{color:var(--red)}
-.picker{padding:10px 0}
-.training+article.mission{margin-top:16px}
+.actions .try {
+  display: block;
+  width: 100%;
+  font:
+    700 20px Barlow,
+    sans-serif;
+  text-transform: none;
+  padding: 9px;
+}
+.training {
+  border-top: none;
+  letter-spacing: 0.04em;
+}
+.training .bare {
+  color: var(--red);
+}
+.picker {
+  padding: 10px 0;
+}
+.training + article.mission {
+  margin-top: 16px;
+}
+.round,
+.result {
+  margin: 18px 0;
+  padding: 14px;
+  background: #fff3d8;
+  border: 3px solid;
+  box-shadow: 4px 5px;
+}
+.round h1,
+.result h1 {
+  font-size: clamp(31px, 9vw, 45px);
+  margin: 14px 0;
+}
+.crew {
+  display: flex;
+  align-items: center;
+  margin: 10px 0 16px;
+}
+.crew .face {
+  width: 26px;
+  margin-right: -10px;
+}
+.crew .face:nth-child(n + 6) {
+  display: none;
+}
+.crew span {
+  padding-left: 17px;
+  font-size: 16px;
+}
+.round h3 {
+  font:
+    700 19px/1.1 Barlow,
+    sans-serif;
+  color: var(--red);
+  text-transform: none;
+  margin: 10px 0;
+}
+.round .prompt {
+  font:
+    bold 23px/1.16 Georgia,
+    serif;
+  letter-spacing: -0.7px;
+  margin: 12px 0;
+  white-space: pre-line;
+}
+.blank {
+  color: var(--red);
+  letter-spacing: 1px;
+}
+.pot,
+.round .pot,
+.result .pot {
+  margin: 15px 0;
+  background: #f8d978;
+  padding: 10px;
+  font-size: 17px;
+  border-left: 4px solid;
+}
+.pot b {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+}
+.pot small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.round textarea {
+  width: 100%;
+  font:
+    700 20px Barlow,
+    sans-serif;
+  padding: 12px;
+  border: 2px solid;
+  background: #fffdf6;
+  resize: vertical;
+  color: var(--ink);
+}
+.round .row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.round .secret {
+  background: var(--ink);
+  color: var(--yellow);
+  padding: 10px;
+  font-size: 20px;
+}
+.round .quote,
+.round .line,
+.lineout {
+  font:
+    700 19px/1.22 Barlow,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: pre-wrap;
+}
+.quote {
+  color: var(--ink);
+  background: white;
+  box-shadow: 2px 2px;
+}
+.lineout {
+  padding: 10px 0;
+  border-top: 1px dashed;
+}
+.then {
+  margin: 12px 0;
+  font-size: 17px;
+}
+.signal {
+  height: 142px;
+  font-size: 32px;
+  user-select: none;
+}
+.signal.go {
+  background: #236638;
+  color: white;
+}
+.object,
+.caption {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+}
+.object text {
+  font:
+    23px Anton,
+    sans-serif;
+}
+.result em {
+  font-size: 21px;
+}
+.source {
+  color: var(--red);
+}
+.round .strip,
+.result .strip {
+  gap: 5px;
+  font-size: 14px;
+}
+.laureates {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+.laureates .face {
+  width: 60px;
+  transform: rotate(-4deg);
+}
+.laureates .face:nth-child(even) {
+  transform: rotate(5deg);
+}
+.result details {
+  margin-bottom: 14px;
+}
+.result summary {
+  cursor: pointer;
+  color: var(--red);
+}
+.result em {
+  margin-top: 12px;
+}
+.result .lineout:first-of-type {
+  background: var(--yellow);
+}
+.round .locked {
+  font:
+    italic 700 20px Georgia,
+    serif;
+}

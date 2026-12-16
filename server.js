@@ -1,10 +1,21 @@
+import { takeAction } from "./actions.js";
 import http from "node:http";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import * as push from "web-push";
 import QR from "qrcode";
 import { join, room, check, mail, note, id } from "./room.js";
-import { tick, view, act, start, resolve, catalog } from "./engine.js";
+import {
+  tick,
+  view,
+  act,
+  start,
+  resolve,
+  catalog,
+  bots,
+  groups,
+  weights,
+} from "./party.js";
 const dir = process.env.DATA || "data",
   port = Number(process.env.PORT || 3000),
   prod = process.env.NODE_ENV === "production";
@@ -118,106 +129,53 @@ function cookie(res, p) {
   );
 }
 function action(r, p, x) {
-  let t = clock(r),
-    op = x.op;
+  let t = clock(r);
   if (tick(r, t)) commit(r);
-  if (op === "answer") act(r, p, x, t);
-  else if (op === "chat")
-    mail(r, p, x.to, x.text, x.nonce, Date.now() + (r.offset || 0));
-  else if (op === "read") {
-    for (let n of p.notes)
-      if (
-        n.n <= x.n &&
-        (n.link === x.link ||
-          (["paper", "play"].includes(x.link) &&
-            n.link.startsWith(x.link + "/")))
-      )
-        n.read = true;
-  } else if (["away", "silent"].includes(op)) p[op] = !!x.value;
-  else if (["blocked", "muted"].includes(op)) {
-    check(Number.isInteger(x.to) && r.players[x.to] && x.to !== p.id);
-    p[op] = p[op].filter((i) => i !== x.to);
-    if (x.value) p[op].push(x.to);
-  } else if (op === "subscribe") {
-    check(
-      Date.now() - (p.lastSubscribe || 0) > 10000,
-      "Attends dix secondes avant un autre essai.",
-    );
-    p.lastSubscribe = Date.now();
-    let s = x.sub,
-      u = new URL(s.endpoint);
-    check(
-      u.origin === "https://fcm.googleapis.com" ||
-        /^https:\/\/(?:[a-z0-9-]+\.)?(?:push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(
-          u.origin,
-        ),
-    );
-    check(
-      !u.username &&
-        !u.password &&
-        typeof s.keys.auth === "string" &&
-        typeof s.keys.p256dh === "string",
-    );
-    let sub = {
-      endpoint: u.href,
-      keys: { auth: s.keys.auth, p256dh: s.keys.p256dh },
-    };
-    push.generateRequestDetails(sub, "essai");
-    for (let other of rooms.values())
-      for (let seat of other.players)
-        if (seat !== p && seat.sub?.endpoint === sub.endpoint) {
-          delete seat.sub;
-          persist(other);
-        }
-    p.sub = sub;
-    note(r, p, "Le standard fonctionne.", "play", t + 60000);
-  } else {
-    check(p.id === 0, "Réservé au patron.");
-    if (op === "start") {
-      check(
-        r.phase === "lobby" && r.players.length >= 3,
-        "Il faut trois convives.",
-      );
-      r.phase = "live";
-      start(r, t);
-    } else if (op === "pause") {
-      check(r.phase === "live");
-      r.paused = t;
-      r.phase = "pause";
-    } else if (op === "resume") {
-      check(r.phase === "pause");
-      const delay = Date.now() + (r.offset || 0) - t;
-      r.next += delay;
-      if (r.event) {
-        r.event.begin += delay;
-        r.event.end += delay;
-        for (let role of Object.values(r.event.roles))
-          if (!role.sent) role.at += delay;
+  takeAction(r, p, x, t, subscribe);
+}
+function subscribe(r, p, x, t) {
+  check(
+    Date.now() - (p.lastSubscribe || 0) > 10000,
+    "Attends dix secondes avant un autre essai.",
+  );
+  p.lastSubscribe = Date.now();
+  let s = x.sub,
+    u = new URL(s.endpoint);
+  check(
+    u.origin === "https://fcm.googleapis.com" ||
+      /^https:\/\/(?:[a-z0-9-]+\.)?(?:push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(
+        u.origin,
+      ),
+  );
+  check(
+    !u.username &&
+      !u.password &&
+      typeof s.keys.auth === "string" &&
+      typeof s.keys.p256dh === "string",
+  );
+  let sub = {
+    endpoint: u.href,
+    keys: { auth: s.keys.auth, p256dh: s.keys.p256dh },
+  };
+  push.generateRequestDetails(sub, "essai");
+  for (let other of rooms.values())
+    for (let seat of other.players)
+      if (seat !== p && seat.sub?.endpoint === sub.endpoint) {
+        delete seat.sub;
+        persist(other);
       }
-      for (let player of r.players)
-        for (let n of player.notes) if (n.until > t) n.until += delay;
-      delete r.paused;
-      r.phase = "live";
-      for (let q of r.players)
-        if (r.event?.roles[q.id]?.sent && !(q.id in r.event.answers))
-          note(r, q, "Le comptoir rouvre.", "play/" + r.event.id, r.event.end);
-    } else if (op === "skip") {
-      check(r.phase === "live" && r.event && x.event === r.event.id);
-      resolve(r, t, false, true);
-    } else if (op === "end") {
-      check(["live", "pause"].includes(r.phase));
-      if (r.event) resolve(r, t, true);
-      r.phase = "end";
-      delete r.paused;
-      for (let q of r.players)
-        note(r, q, "Dernière édition !", "paper", t + 3600000);
-    } else check(false);
-  }
+  p.sub = sub;
+  note(r, p, "Le standard fonctionne.", "play", t + 60000);
 }
 const staticFiles = {
   "/": "index.html",
   "/app.js": "app.js",
-  ...Object.fromEntries(["solo","engine","content","room"].map(name=>["/"+name+".js","../"+name+".js"])),
+  ...Object.fromEntries(
+    ["solo", "engine", "content", "room", "writing", "party"].map((name) => [
+      "/" + name + ".js",
+      "../" + name + ".js",
+    ]),
+  ),
   "/style.css": "style.css",
   "/sw.js": "sw.js",
   "/manifest.webmanifest": "manifest.webmanifest",
@@ -253,18 +211,37 @@ function labAction(x, res) {
   check(r?.lab);
   let p = r.players[x.player || 0];
   check(p);
+  if (x.cmd === "weights") {
+    check(
+      Array.isArray(x.weights) &&
+        x.weights.length === 5 &&
+        x.weights.every((v) => Number.isInteger(v) && v >= 0 && v <= 100) &&
+        x.weights.some(Boolean),
+    );
+    r.weights = x.weights;
+    r.resetAt = r.draws?.length || 0;
+  }
   if (x.cmd === "force") {
+    check(Object.hasOwn(catalog, x.kind) && r.phase === "live");
+    if (r.side) {
+      let prev = r.event;
+      r.event = r.side;
+      resolve(r, clock(r), false, true);
+      r.event = prev;
+      r.side = null;
+    }
     if (r.event) resolve(r, clock(r), false, true);
     start(r, clock(r), x.kind);
   }
   if (x.cmd === "time") {
+    check(r.phase === "live");
     for (let i = 0; i < Math.min(x.minutes, 480); i++) {
       r.offset = (r.offset || 0) + 60000;
       tick(r, clock(r));
-      if (x.auto) bots(r);
+      if (x.auto) bots(r, clock(r));
     }
   }
-  if (x.cmd === "bots") bots(r);
+  if (x.cmd === "bots") bots(r, clock(r));
   if (x.cmd === "test")
     note(r, p, "Essai du standard.", "play", clock(r) + 60000);
   if (x.cmd === "end") action(r, r.players[0], { op: "end" });
@@ -272,33 +249,18 @@ function labAction(x, res) {
   commit(r);
   return {
     kinds: catalog,
+    distribution: groups.map((group, i) => ({
+      group,
+      weight: (r.weights || weights)[i],
+      count: (r.draws || []).slice(r.resetAt || 0).filter((d) => d.group === i)
+        .length,
+    })),
+    side: r.side,
     code: r.code,
     view: projection(r, p),
     event: r.event,
     history: r.history,
   };
-}
-function bots(r) {
-  for (let p of r.players) {
-    let e = r.event,
-      m = e?.roles[p.id];
-    if (m?.sent && !(p.id in e.answers) && m.options.length)
-      act(
-        r,
-        p,
-        {
-          event: e.id,
-          version: m.at,
-          value:
-            e.k === "top"
-              ? m.options.slice(0, 5)
-              : m.options === "number"
-                ? 42
-                : m.options[0],
-        },
-        clock(r),
-      );
-  }
 }
 const server = http.createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");

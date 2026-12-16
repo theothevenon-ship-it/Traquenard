@@ -78,6 +78,37 @@ try {
   await a.click("[data-do=settings]");
   await a.click("[data-do=resume]");
   await a.waitForSelector(".mission,.idle");
+  const all = [a, ...others];
+  await a.fill("textarea", "<b>ma chute</b>");
+  await c.click("[data-do=dm]");
+  await c.locator(".person").first().click();
+  await c.fill("#chat input", "un message pendant la saisie");
+  await c.click("#chat button");
+  await a.waitForSelector("nav .badge");
+  assert.equal(await a.inputValue("textarea"), "<b>ma chute</b>");
+  await c.click("[data-do=play]");
+  await Promise.all(
+    all.map(async (p, n) => {
+      if (n) await p.fill("textarea", "proposition n°" + n + " !");
+      await p.click("#contribution button");
+    }),
+  );
+  await Promise.all(
+    all.map(async (p, n) => {
+      await p.waitForSelector(".quote");
+      let texts = await p.locator(".quote").allTextContents();
+      assert.equal(texts.length, 11);
+      assert(
+        !texts.some((t) =>
+          t.includes(n ? "proposition n°" + n + " !" : "ma chute"),
+        ),
+      );
+      assert.equal(await p.locator(".quote b").count(), 0);
+      await p.locator(".quote").first().click();
+    }),
+  );
+  await a.waitForSelector(".result");
+  await a.screenshot({ path: "/tmp/result.png", fullPage: true });
   a.on("dialog", (d) => d.accept());
   await a.click("[data-do=settings]");
   await a.click("[data-do=end]");

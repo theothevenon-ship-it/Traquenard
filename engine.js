@@ -55,7 +55,7 @@ export function start(r, t, forced) {
   let choices = eligible.filter(
     (k) =>
       !r.history.slice(-4).some((h) => h.k === k) &&
-      (catalog[k][2] || !r.history.slice(-3).some((h) => !catalog[h.k][2])),
+      (catalog[k][2] || !r.history.slice(-3).some((h) => !catalog[h.k]?.[2])),
   );
   if (!choices.length) choices = eligible;
   let roll = rand(r) * choices.reduce((s, k) => s + catalog[k][3], 0);
@@ -366,7 +366,7 @@ function deliver(r, t) {
       note(
         r,
         r.players[id],
-        "Une enveloppe t’attend au comptoir.",
+        "Viens voir. On a une connerie à te proposer.",
         "play/" + e.id,
         e.end,
       );
@@ -529,7 +529,7 @@ export function resolve(r, t, expired = false, skip = false) {
         break;
       case "pair":
         if (won && y === yes[0]) winners = [a, b];
-        detail = A + " et " + B + " • une entente plus ou moins cordiale.";
+        detail = A + " et " + B + " • deux faux jetons pour le prix d’un.";
         break;
       case "rat":
         if (y === "Trahir en dévoilant le plan" && z === "Oui") {
@@ -546,7 +546,7 @@ export function resolve(r, t, expired = false, skip = false) {
           A +
           " et " +
           B +
-          " devant la commission.";
+          " ont joué avec le feu.";
         break;
       case "bet":
         if (won && z === ok[0]) winners = [a];
@@ -701,7 +701,7 @@ export function resolve(r, t, expired = false, skip = false) {
   if (success && !["Le corbeau", "Le scandale", "La récidive"].includes(level))
     detail += " Bravo à " + winners.map((p) => p.name).join(", ") + ".";
   if (!success && !skip)
-    detail += expired ? " Délai écoulé." : " Aucune distinction.";
+    detail += expired ? " Le temps est passé. Votre chance aussi." : " Même en trichant, c’était trop dur.";
   if (!skip && success && t >= r.toast) {
     detail +=
       " " +
@@ -760,7 +760,7 @@ export function title(p) {
       ["Fuites", "Robinet municipal"],
       ["Acquittements", "Sainte Nitouche"],
       ["Scrutins", "Grande gueule de la République"],
-      ["Bluffs", "Ministre du baratin"],
+      ["Bluffs", "Baratineur en chef"],
       ["Lumières", "Prix Nobel du comptoir"],
       ["Pièges subis", "Pigeon voyageur"],
       ["Alliances", "Complice de circonstance"],
